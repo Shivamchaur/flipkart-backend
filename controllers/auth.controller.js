@@ -3,37 +3,47 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken' 
 
 export const register =  async (req, res) => {
-  const { name, email, password } = req.body;
+  try {
+    const { name, email, password } = req.body;
 
-  const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-  const user = new User({
-    name,
-    email,
-    password: hashedPassword
-  });
+    const user = new User({
+      name,
+      email,
+      password: hashedPassword
+    });
 
-  await user.save();
-  res.json("User registered successfully");
-  console.log('user registered')
+    await user.save();
+    res.json("User registered successfully");
+    console.log('user registered')
+  } catch (error) {
+    console.log("Register error:", error.message);
+    res.status(500).json({ message: "Server error during registration", error: error.message });
+  }
 };
 
 
 export const login=async (req, res) => {
-  const { email, password } = req.body;
+  try {
+    const { email, password } = req.body;
 
-  const user = await User.findOne({ email });
-  if (!user) return res.status(404).json("User not found");
+    const user = await User.findOne({ email });
+    if (!user) return res.status(404).json("User not found");
 
-  const isMatch = await bcrypt.compare(password, user.password);
-  if (!isMatch) return res.status(401).json("Wrong password");
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) return res.status(401).json("Wrong password");
 
-  const token = jwt.sign(
-    { id: user._id },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" }
-  );
+    const token = jwt.sign(
+      { id: user._id },
+      process.env.JWT_SECRET || 'secret',
+      { expiresIn: "7d" }
+    );
 
-  res.json({ token, user });
-  console.log('user logged in')
+    res.json({ token, user });
+    console.log('user logged in')
+  } catch (error) {
+    console.log("Login error:", error.message);
+    res.status(500).json({ message: "Server error during login", error: error.message });
+  }
 };
