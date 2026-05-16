@@ -11,9 +11,18 @@ import orderRouter from './routers/orderRouter.js'
 
 dotenv.config()
 
-const app=express();
+const app = express();
 
-app.use(cors())
+const allowedOrigins = [
+    "https://flipkart-frontend-mu.vercel.app",
+    "http://localhost:5173"
+];
+
+app.use(cors({
+    origin: allowedOrigins
+}));
+
+
 
 app.use(express.json())
 app.use(cookieParser())
@@ -21,10 +30,10 @@ app.use(morgan('dev'))
 app.use(helmet({
 }))
 
-const PORT= process.env.PORT || 8080
+const PORT = process.env.PORT || 8080
 
-app.use('/api/auth',authRouter);
-app.use("/api/products",productRouter);
+app.use('/api/auth', authRouter);
+app.use("/api/products", productRouter);
 app.use("/api/orders", orderRouter);
 
 app.get("/", (req, res) => {
@@ -35,8 +44,8 @@ app.get("/", (req, res) => {
 connectDB();
 
 if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
-    app.listen(PORT,()=>{
-        console.log('server is running ',PORT)
+    app.listen(PORT, () => {
+        console.log('server is running ', PORT)
     })
 }
 
