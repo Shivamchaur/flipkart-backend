@@ -24,6 +24,16 @@ app.use(helmet({
 
 const PORT= process.env.PORT || 8080
 
+// Ensure database is connected before handling any API requests
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (err) {
+        res.status(500).json({ error: "Database connection failed: " + err.message });
+    }
+});
+
 app.use('/api/auth',authRouter);
 app.use("/api/products",productRouter);
 app.use("/api/orders", orderRouter);
@@ -31,8 +41,6 @@ app.use("/api/orders", orderRouter);
 app.get("/", (req, res) => {
     res.json({ message: "Flipkart API is running" });
 });
-
-connectDB();
 
 if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
     app.listen(PORT,()=>{
