@@ -8,9 +8,7 @@ dotenv.config()
         console.log('connect to database ')
         
     } catch (error) {
-        console.log('mongodb  connection error',error)
-        process.exit(1)
-        
+        console.log('mongodb connection error', error)
     }
 }
 
