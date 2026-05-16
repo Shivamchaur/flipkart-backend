@@ -33,14 +33,20 @@ app.use('/api/auth',authRouter);
 app.use("/api/products",productRouter);
 app.use("/api/orders", orderRouter);
 
-// Root route for testing
-app.get("/", (req, res) => {
-    res.json({ message: "Flipkart API is running" });
-});
+let isconnected=false;
+
+app.use("/",(req,res)=>{
+    if(isconnected){
+        res.status(200).json({message:"Flipkart API is running"});
+    }else{
+        res.status(500).json({message:"Flipkart API is not running"});
+    }
+})
 
 
 if (process.env.NODE_ENV !== 'production' || process.env.VERCEL) {
     connectDB().then(()=>{
+        isconnected=true;
         if (process.env.NODE_ENV !== 'production') {
             app.listen(PORT,()=>{
                 console.log('server is running ',PORT)
