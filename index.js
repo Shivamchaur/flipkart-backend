@@ -15,11 +15,14 @@ const app = express();
 
 const allowedOrigins = [
     "https://flipkart-frontend-mu.vercel.app",
-    "http://localhost:5173"
+    "https://localhost:5173"
 ];
 
 app.use(cors({
-    origin: allowedOrigins
+    origin: allowedOrigins,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
 }));
 
 
